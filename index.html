@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>مانلی — My Life Planner (Performance)</title>
+
+<style>
+  /* ===== تم رنگی ===== */
+  :root{
+    --purple:#7b4dd4;
+    --pink:#ff78c2;
+    --gold:#d4af37;
+    --dark:#0b0b0d;
+    --panel:#111217;
+    --muted:#9aa0a6;
+    --accent-grad: linear-gradient(135deg,var(--purple),var(--pink));
+    --bg: linear-gradient(180deg, #070709 0%, #0d0d0d 100%);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; padding:0;}
+  body{
+    font-family: "Tahoma", "Arial", sans-serif;
+    background: var(--bg);
+    color:#ffffff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.45;
+  }
+
+  /* ===== هدر با XP ===== */
+  header.app-header{
+    padding:12px 16px;
+    background:var(--accent-grad);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    box-shadow: 0 6px 18px rgba(123,77,212,0.12);
+    position:sticky; top:0; z-index:50;
+  }
+  .header-left{display:flex;gap:12px;align-items:center}
+  .title{font-size:20px;font-weight:700;letter-spacing:0.6px;}
+  .subtitle{font-size:12px;color:#fff8;}
+  .header-right{display:flex;gap:12px;align-items:center}
+  .level-badge{background:rgba(255,255,255,0.06);padding:6px 10px;border-radius:10px;font-weight:700}
+  .xp-bar-wrap{width:200px;background:rgba(255,255,255,0.04);border-radius:999px;padding:6px}
+  .xp-bar{height:12px;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--purple));width:8%}
+  .meta-small{font-size:12px;color:rgba(255,255,255,0.9)}
+
+  /* pet icon */
+  .pet{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+
+  /* ===== کانتینر صفحات ===== */
+  main{
+    padding:16px;
+    padding-bottom:140px; /* برای ناوبری پایینی */
+    min-height:calc(100vh - 150px);
+  }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.03);
+    padding:14px;
+    border-radius:12px;
+    margin-bottom:16px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+  }
+
+  h2{margin:0 0 8px 0; font-size:18px; color:var(--pink);}
+
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:10px;
+    margin-bottom:6px;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width:100%;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,0.04);
+    background:rgba(255,255,255,0.02);
+    color:#fff;
+    outline:none;
+    resize:vertical;
+  }
+
+  textarea{min-height:80px;}
+
+/* small layout */
+  .row{display:flex; gap:10px; align-items:center;}
+  .col{flex:1;}
+
+  button.btn{
+    display:inline-block;
+    padding:10px 14px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    background:var(--purple);
+    color:white;
+    font-weight:600;
+  }
+  button.btn.secondary{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.06);
+    color:var(--muted);
+  }
+  button.btn.warn{ background:var(--pink); }
+
+  /* ===== ناوبری پایین (شبیه اپ) ===== */
+  nav.bottom-nav{
+    position:fixed;
+    left:0; right:0; bottom:0;
+    height:90px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.6));
+    border-top:1px solid rgba(255,255,255,0.03);
+    display:flex;
+    gap:6px;
+    padding:12px;
+    align-items:center;
+    justify-content:space-around;
+    z-index:60;
+  }
+  nav.bottom-nav button{
+    background:none;
+    border:none;
+    color:#ddd;
+    font-size:13px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    padding:6px 8px;
+  }
+  nav.bottom-nav button.active{
+    color:var(--pink);
+    transform:translateY(-4px);
+  }
+
+  /* صفحات (نمایش/مخفی) */
+  .page{ display:none; animation:fadeIn 180ms ease both; }
+  .page.active{ display:block; }
+
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+
+  table{width:100%; border-collapse:collapse; margin-top:8px;}
+  table td, table th{padding:8px; border:1px solid rgba(255,255,255,0.03); font-size:13px; text-align:center;}
+  .small{font-size:12px; color:var(--muted)}
+
+  .emojis{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .emoji{
+    width:46px;height:46px;border-radius:10px;background:rgba(255,255,255,0.02);
+    display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:2px solid transparent;
+  }
+  .emoji.selected{border-color:var(--pink); box-shadow:0 6px 18px rgba(255,120,194,0.08); transform:translateY(-3px);}
+
+  @media (min-width:900px){
+    main{max-width:960px;margin:18px auto;padding-bottom:160px;}
+    nav.bottom-nav{max-width:960px; left:50%; transform:translateX(-50%);}
+  }
+
+  .meta-row{display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:8px;}
+  .muted{color:var(--muted); font-size:12px;}
+  .tiny{font-size:12px; color:var(--muted)}
+  .flex{display:flex; gap:8px; align-items:center;}
+  .pill{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.03); font-size:13px}
+
+/* floating XP animation */
+.fxp {
+  position:fixed;
+  right:50%;
+  transform:translateX(40%);
+  bottom:180px;
+  font-weight:800;
+  font-size:18px;
+  color:var(--gold);
+  text-shadow:0 2px 8px rgba(0,0,0,0.6);
+  opacity:1; transition: transform 900ms ease, opacity 900ms ease;
+  z-index:99999;
+}
+
+/* performance chart */
+#perf-chart { width:100%; height:260px; background:rgba(255,255,255,0.02); border-radius:8px; display:block; }
+
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-left">
+    <div>
+      <div class="title">مانلی</div>
+      <div class="subtitle">برنامهٔ روزانه، حس‌ها، رویا و پیگیری عادت‌ها</div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="level-badge">Lv <span id="ui_level">1</span></div>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <div class="xp-bar-wrap" title="XP progress">
+        <div id="ui_xpbar" class="xp-bar" style="width:8%"></div>
+      </div>
+      <div class="meta-small"><span id="ui_xp">0 XP</span> — <span id="ui_coins">0 💰</span></div>
+    </div>
+    <div class="pet" id="pet_btn" title="همدم مانلی">😺</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== صفحه: ژورنال روزانه ===== -->
+  <section id="page-dailyJournal" class="page active card">
+    <h2>ژورنال روزانه</h2>
+
+    <label>برای چه چیزهایی امروز سپاسگزارم؟</label>
+    <textarea id="daily_grateful" placeholder="مثلاً: خانواده، سلامت، فرصت‌ها..."></textarea>
+
+    <div class="row">
+      <div class="col">
+        <label>مقدار آب (لیوان)</label>
+        <input id="daily_water" type="number" min="0" placeholder="مثلاً 8">
+      </div>
+      <div style="width:140px">
+        <label>حالت روز</label>
+        <select id="daily_mood">
+          <option>خوب</option>
+          <option>نسبتاً خوب</option>
+          <option>خسته</option>
+          <option>ناراحت</option>
+          <option>هیجان‌زده</option>
+        </select>
+      </div>
+    </div>
+
+    <label>تأییدیهٔ امروز (Affirmation)</label>
+    <input id="daily_affirm" type="text" placeholder="جملهٔ کوتاه مثبت برای امروز">
+
+    <label>یادداشت / یادآوری</label>
+    <textarea id="daily_notes"></textarea>
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('dailyJournal')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('dailyJournal')">انجام دادم (+50XP)</button>
+      </div>
+      <div class="muted">آخرین ذخیره: <span id="dailyJournal_time">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: حس‌ها ===== -->
+  <section id="page-feelings" class="page card">
+    <h2>ژورنال احساسات</h2>
+
+    <label>امروز چه حسی داری؟</label>
+    <div class="emojis" id="feelings_emojis">
+      <div class="emoji" data-val="خوشحال">😊</div>
+      <div class="emoji" data-val="شاد">😁</div>
+      <div class="emoji" data-val="آرام">😌</div>
+      <div class="emoji" data-val="خسته">😴</div>
+      <div class="emoji" data-val="ناراحت">😢</div>
+      <div class="emoji" data-val="عصبانی">😠</div>
+      <div class="emoji" data-val="هیجان‌زده">😃</div>
+      <div class="emoji" data-val="گیج">😵</div>
+      <div class="emoji" data-val="عاشق">😍</div>
+      <div class="emoji" data-val="بی‌حوصله">😒</div>
+    </div>
+
+    <label>چرا این‌طور احساس می‌کنم؟</label>
+    <textarea id="feelings_because"></textarea>
+
+    <label>وقتی این حس رو دارم، ۳ نفری که می‌خوام باهاشون حرف بزنم</label>
+    <input id="feelings_people1" placeholder="۱">
+    <input id="feelings_people2" placeholder="۲">
+    <input id="feelings_people3" placeholder="۳">
+
+    <label>اگر حس منفی بود، چه کارهایی منو آروم می‌کنه؟</label>
+    <input id="feelings_calm1" placeholder="۱">
+    <input id="feelings_calm2" placeholder="۲">
+    <input id="feelings_calm3" placeholder="۳">
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('feelings')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('feelings')">انجام دادم (+15XP)</button>
+      </div>
+      <div class="tiny">انتخاب احساس: <span id="feelings_selected">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: ژورنال رویا ===== -->
+  <section id="page-dream" class="page card">
+    <h2>ژورنال رویا</h2>
+
+    <label>خلاصهٔ خواب</label>
+    <textarea id="dream_text" placeholder="رویا را همین‌جا بنویس..."></textarea>
+
+    <div class="row">
+      <div class="col">
+        <label>نوع خواب</label>
+        <select id="dream_type">
+          <option>شفاف (Lucid)</option>
+          <option>نمادین</option>
+          <option>تکراری</option>
+          <option>پروفِتیک / پیش‌بینی</option>
+          <option>خیالی</option>
+        </select>
+      </div>
+      <div style="width:140px">
+        <label>کیفیت خواب</label>
+        <select id="dream_quality">
+          <option>خیلی خوب</option>
+          <option>خوب</option>
+          <option>متوسط</option>
+          <option>بد</option>
+        </select>
+      </div>
+    </div>
+
+    <label>مکان‌ها / افراد / نشانه‌ها</label>
+    <textarea id="dream_symbols" placeholder="مثلاً: یک خانه سفید، یک سگ، ماه..."></textarea>
+
+    <label>تفسیر کوتاه</label>
+    <textarea id="dream_interpret"></textarea>
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('dream')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('dream')">انجام دادم (+10XP)</button>
+      </div>
+      <div class="muted">آخرین ذخیره: <span id="dream_time">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: برنامهٔ فیتنس ===== -->
+  <section id="page-fitness" class="page card">
+    <h2>برنامهٔ فیتنس</h2>
+
+    <div class="row">
+      <div class="col">
+        <label>وزن شروع (kg)</label>
+        <input id="fitness_start" type="number" placeholder="مثلاً 65">
+      </div>
+      <div class="col">
+        <label>وزن هدف (kg)</label>
+        <input id="fitness_goal" type="number" placeholder="مثلاً 60">
+      </div>
+    </div>
+
+    <label>هدف‌های اصلی فیتنس (هر خط یک هدف)</label>
+    <textarea id="fitness_goals" placeholder="مثلاً: دویدن ۵ کیلومتر؛ تمرین قدرتی 3 بار در هفته"></textarea>
+
+    <label>اندازه‌گیری‌ها (شروع / پایان)</label>
+    <table>
+      <thead><tr><th>قسمت</th><th>شروع</th><th>پایان</th></tr></thead>
+      <tbody>
+        <tr><td>وزن</td><td><input id="m_weight_start" type="number" style="width:100%"></td><td><input id="m_weight_end" type="number" style="width:100%"></td></tr>
+        <tr><td>بایسپس</td><td><input id="m_biceps_start" type="number" style="width:100%"></td><td><input id="m_biceps_end" type="number" style="width:100%"></td></tr>
+        <tr><td>سینه</td><td><input id="m_chest_start" type="number" style="width:100%"></td><td><input id="m_chest_end" type="number" style="width:100%"></td></tr>
+      </tbody>
+    </table>
+
+    <label>عادت‌های خوب برای حفظ/شروع</label>
+    <textarea id="fitness_good" placeholder="مثلاً: آب کافی، وعدهٔ سالم"></textarea>
+
+    <label>عادت‌های بد برای قطع</label>
+    <textarea id="fitness_bad" placeholder="مثلاً: نوشابه، دیر خوابیدن"></textarea>
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('fitness')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('fitness')">انجام دادم (+20XP)</button>
+      </div>
+      <div class="muted">آخرین ذخیره: <span id="fitness_time">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: دفتر روزانه ===== -->
+  <section id="page-diary" class="page card">
+    <h2>دفتر روزانه</h2>
+    <label>امروز در دفترچه...</label>
+    <textarea id="diary_text" rows="10"></textarea>
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('diary')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('diary')">انجام دادم (+10XP)</button>
+      </div>
+      <div class="muted">آخرین ذخیره: <span id="diary_time">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: پلنر روزانه ===== -->
+  <section id="page-planner" class="page card">
+    <h2>پلنر روزانه</h2>
+
+    <label>برنامهٔ زمانی (ساعتی)</label>
+    <div id="plannerSlots">
+      <!-- جا برای اسلات‌ها -->
+    </div>
+
+    <label>Top 3 - کارهای اصلی امروز</label>
+    <textarea id="planner_top3" placeholder="هر خط یک کار: ۳ کار اصلی"></textarea>
+
+    <label>Brain Dump</label>
+    <textarea id="planner_dump" placeholder="هر چیزی که باید یادداشت شود..."></textarea>
+
+    <div class="meta-row">
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="saveData('planner')">ذخیره</button>
+        <button class="btn secondary" onclick="markDid('planner')">انجام دادم (+10XP)</button>
+      </div>
+      <div class="muted">آخرین ذخیره: <span id="planner_time">—</span></div>
+    </div>
+
+    <hr/>
+    <h3>حالت تمرکز (Pomodoro ساده)</h3>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="btn" onclick="startFocus(25)">شروع تمرکز 25 دقیقه</button>
+      <button class="btn secondary" onclick="stopFocus()">توقف</button>
+      <div class="tiny">زمان باقی‌مانده: <span id="focus_timer">—</span></div>
+    </div>
+  </section>
+
+  <!-- ===== صفحه: پیگیری عادت ===== -->
+  <section id="page-habit" class="page card">
+    <h2>پیگیری عادت‌ها</h2>
+
+    <label>نام عادت</label>
+    <input id="habit_name" placeholder="مثلاً: نوشیدن آب">
+
+    <label>هدف روزانه (تعداد)</label>
+    <input id="habit_goal" type="number" min="1" value="1">
+
+    <div style="margin-top:8px; display:flex; gap:8px;">
+      <button class="btn" onclick="addHabit()">افزودن/به‌روزرسانی عادت</button>
+      <button class="btn secondary" onclick="renderHabits()">بارگذاری لیست</button>
+    </div>
+
+    <div id="habits_list" style="margin-top:12px"></div>
+
+    <div style="margin-top:10px" class="tiny">با دکمهٔ «انجام دادم» یک ثبت سریع انجام می‌شود و XP/سکه دریافت می‌کنی.</div>
+  </section>
+
+  <!-- ===== صفحه: عملکرد کلی (جدید) ===== -->
+  <section id="page-performance" class="page card" style="display:none">
+    <h2>عملکرد کلی — ۷ روز گذشته</h2>
+
+    <div class="card">
+      <canvas id="perf-chart"></canvas>
+      <div style="margin-top:10px" id="perf_compare" class="tiny muted">مقایسه: —</div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>خلاصهٔ عملکرد</h3>
+      <div id="perf_summary" class="muted tiny">—</div>
+    </div>
+  </section>
+
+  <!-- ===== ابزارها: export/import ===== -->
+  <section id="page-tools" class="page card">
+    <h2>ابزارها</h2>
+
+    <div class="row">
+      <div class="col">
+        <label>خروجی گرفتن از تمام داده‌ها (JSON)</label>
+        <textarea id="export_area" rows="6" readonly></textarea>
+      </div>
+    </div>
+
+    <div style="margin-top:8px" class="row">
+      <button class="btn" onclick="exportAll()">ایکسپورت</button>
+      <button class="btn warn" onclick="clearAllData()">پاک کردن کل داده‌ها</button>
+      <button class="btn secondary" onclick="importPrompt()">ایمپورت (جایگزین)</button>
+    </div>
+
+    <label style="margin-top:12px">ایمپورت: JSON را اینجا پیست کن و دکمهٔ ایمپورت را بزن</label>
+    <textarea id="import_area" rows="6" placeholder='مثلاً: {"data":{...},"habits":{...},"meta":{...}}'></textarea>
+    <div style="margin-top:8px">
+      <button class="btn" onclick="doImport()">ایمپورت کن</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== ناوبری پایین ===== -->
+<nav class="bottom-nav" aria-label="ناوبری">
+  <button class="active" data-target="page-dailyJournal" onclick="switchNav(this)">ژورنال</button>
+  <button data-target="page-feelings" onclick="switchNav(this)">حس‌ها</button>
+  <button data-target="page-dream" onclick="switchNav(this)">رویا</button>
+  <button data-target="page-fitness" onclick="switchNav(this)">فیتنس</button>
+  <button data-target="page-diary" onclick="switchNav(this)">دفتر</button>
+  <button data-target="page-planner" onclick="switchNav(this)">پلنر</button>
+  <button data-target="page-habit" onclick="switchNav(this)">عادت</button>
+  <button data-target="page-performance" onclick="switchNav(this)">عملکرد</button>
+  <button data-target="page-tools" onclick="switchNav(this)">ابزارها</button>
+</nav>
+
+<script>
+/* ========= داده‌های متا و کمک‌ها ========= */
+
+function readMeta(){
+  return JSON.parse(localStorage.getItem('manely_meta')||'{}');
+}
+function writeMeta(m){
+  localStorage.setItem('manely_meta', JSON.stringify(m));
+}
+
+/* مقداردهی اولیهٔ متا */
+function ensureMeta(){
+  let m = readMeta();
+  if(!m || Object.keys(m).length===0){
+    m = {
+      xp: 0,
+      coins: 0,
+      pet: { lastActive: null, hunger:0, mood:'happy', evolved:0 },
+      theme: 'default',
+      elements: {}, // برای کیمیاگری در آینده
+      lastSeen: new Date().toISOString()
+    };
+    writeMeta(m);
+  }
+  return m;
+}
+
+/* ===== نوار XP و لول ===== */
+function updateXPUI(){
+  const m = ensureMeta();
+  const xp = m.xp || 0;
+  const level = Math.floor(xp / 100) + 1;
+  const progress = xp % 100;
+  document.getElementById('ui_level').innerText = level;
+  document.getElementById('ui_xp').innerText = `${xp} XP`;
+  document.getElementById('ui_xpbar').style.width = Math.min(100,Math.max(0,progress)) + '%';
+  document.getElementById('ui_coins').innerText = `${m.coins || 0} 💰`;
+}
+
+/* floating XP and toasts */
+function showFloatingXP(text){
+  const el = document.createElement('div');
+  el.className = 'fxp';
+  el.innerText = text;
+  document.body.appendChild(el);
+  const offset = (Math.random()*200) - 100;
+  requestAnimationFrame(()=> {
+    el.style.transform = `translateX(${offset}px) translateY(-180px)`;
+    el.style.opacity = '0';
+  });
+  setTimeout(()=>el.remove(),1100);
+}
+function niceToast(msg){
+  toast(msg);
+}
+
+/* award XP and coins */
+function awardXP(amount, opts){
+  const m = ensureMeta();
+  m.xp = (m.xp||0) + (amount||0);
+  if(opts && opts.coins) m.coins = (m.coins||0) + opts.coins;
+  if(opts && opts.element){
+    m.elements = m.elements || {};
+    m.elements[opts.element] = (m.elements[opts.element]||0) + 1;
+  }
+  writeMeta(m);
+  showFloatingXP(`+${amount} XP`);
+  niceToast((opts && opts.reason) ? `${opts.reason} — +${amount} XP` : `+${amount} XP دریافت شد`);
+  const oldLevel = Math.floor(((m.xp - amount)||0) / 100) + 1;
+  const newLevel = Math.floor((m.xp||0) / 100) + 1;
+  updateXPUI();
+  if(newLevel > oldLevel){
+    niceToast(`تبریک! به سطح ${newLevel} رسیدی 🎉`);
+  }
+}
+
+/* give coin */
+function awardCoins(n, msg){
+  const m = ensureMeta();
+  m.coins = (m.coins||0) + (n||0);
+  writeMeta(m);
+  updateXPUI();
+  if(msg) niceToast(msg + ` — +${n} سکه`);
+}
+
+/* ===== ذخیره داده‌ها (با گزینهٔ award=false برای ذخیرهٔ خودکار) ===== */
+function saveData(section, opts){
+  if(!opts) opts = { award: true };
+  try{
+    let store = JSON.parse(localStorage.getItem('manely_data')||'{}');
+    if(!store) store = {};
+
+    if(section === 'dailyJournal'){
+      store.dailyJournal = {
+        grateful: document.getElementById('daily_grateful').value,
+        water: document.getElementById('daily_water').value,
+        mood: document.getElementById('daily_mood').value,
+        affirm: document.getElementById('daily_affirm').value,
+        notes: document.getElementById('daily_notes').value,
+        savedAt: new Date().toISOString()
+      };
+      document.getElementById('dailyJournal_time').innerText = new Date().toLocaleString('fa-IR');
+      if(opts.award !== false) awardXP(25, { reason:'ثبت شکرگزاری روزانه', coins:5, element:'spirit' });
+    }
+
+    if(section === 'feelings'){
+      store.feelings = {
+        feeling: document.getElementById('feelings_selected').innerText || '',
+        because: document.getElementById('feelings_because').value,
+        people: [
+          document.getElementById('feelings_people1').value,
+          document.getElementById('feelings_people2').value,
+          document.getElementById('feelings_people3').value
+        ],
+        calms: [
+          document.getElementById('feelings_calm1').value,
+          document.getElementById('feelings_calm2').value,
+          document.getElementById('feelings_calm3').value
+        ],
+        savedAt: new Date().toISOString()
+      };
+      document.getElementById('feelings_selected').innerText = store.feelings.feeling || '—';
+      if(opts.award !== false) awardXP(8, { reason:'ذخیرهٔ احساس', element:'spirit' });
+    }
+
+    if(section === 'dream'){
+      store.dream = {
+        text: document.getElementById('dream_text').value,
+        type: document.getElementById('dream_type').value,
+        quality: document.getElementById('dream_quality').value,
+        symbols: document.getElementById('dream_symbols').value,
+        interpret: document.getElementById('dream_interpret').value,
+        savedAt: new Date().toISOString()
+      };
+      document.getElementById('dream_time').innerText = new Date().toLocaleString('fa-IR');
+      if(opts.award !== false) awardXP(10, { reason:'ثبت خواب', element:'spirit' });
+    }
+
+    if(section === 'fitness'){
+      store.fitness = Object.assign({}, store.fitness || {}, {
+        start: document.getElementById('fitness_start').value,
+        goal: document.getElementById('fitness_goal').value,
+        goals: document.getElementById('fitness_goals').value,
+        measurements: {
+          weight_start: document.getElementById('m_weight_start').value,
+          weight_end: document.getElementById('m_weight_end').value,
+          biceps_start: document.getElementById('m_biceps_start').value,
+          biceps_end: document.getElementById('m_biceps_end').value,
+          chest_start: document.getElementById('m_chest_start').value,
+          chest_end: document.getElementById('m_chest_end').value
+        },
+        good: document.getElementById('fitness_good').value,
+        bad: document.getElementById('fitness_bad').value,
+        savedAt: new Date().toISOString()
+      });
+
+      try{
+        const today = new Date().toISOString().slice(0,10);
+        const weightVal = document.getElementById('m_weight_end').value || document.getElementById('m_weight_start').value;
+        if(weightVal && weightVal.trim() !== ''){
+          store.fitness.history = store.fitness.history || {};
+          store.fitness.history[today] = store.fitness.history[today] || {};
+          store.fitness.history[today].weight = Number(weightVal);
+        }
+      }catch(e){}
+      document.getElementById('fitness_time').innerText = new Date().toLocaleString('fa-IR');
+      if(opts.award !== false) awardXP(20, { reason:'ثبت فیتنس', coins:5, element:'power' });
+    }
+
+    if(section === 'diary'){
+      store.diary = {
+        text: document.getElementById('diary_text').value,
+        savedAt: new Date().toISOString()
+      };
+      document.getElementById('diary_time').innerText = new Date().toLocaleString('fa-IR');
+      if(opts.award !== false) awardXP(10, { reason:'ثبت دفتر روزانه', element:'mind' });
+    }
+
+    if(section === 'planner'){
+      const slots = {};
+      document.querySelectorAll('#plannerSlots input').forEach(inp=>{
+        slots[inp.getAttribute('data-slot')] = inp.value;
+      });
+      store.planner = {
+        slots,
+        top3: document.getElementById('planner_top3').value,
+        dump: document.getElementById('planner_dump').value,
+        savedAt: new Date().toISOString()
+      };
+      document.getElementById('planner_time').innerText = new Date().toLocaleString('fa-IR');
+      if(opts.award !== false) awardXP(10, { reason:'ذخیرهٔ پلنر', element:'mind' });
+    }
+
+    if(section === 'habit'){
+      store.habits_meta = { savedAt: new Date().toISOString() };
+    }
+
+    localStorage.setItem('manely_data', JSON.stringify(store));
+    renderHabits();
+    if(opts.award !== false) niceToast('ذخیره انجام شد');
+    updatePetActivity();
+  }catch(e){
+    console.error(e);
+    alert('خطا در ذخیره‌سازی: ' + e.message);
+  }
+}
+
+/* quick "I did it" marker: awards XP and logs activity */
+function markDid(section){
+  const mapping = {
+    dailyJournal: { xp:50, coins:10, reason:'انجام روزانه' },
+    feelings: { xp:15, coins:3, reason:'ثبت احساس' },
+    dream: { xp:10, coins:2, reason:'ثبت رویا' },
+    fitness: { xp:30, coins:8, reason:'تمرین فیتنس' },
+    planner: { xp:12, coins:3, reason:'تکمیل پلنر' },
+    diary: { xp:12, coins:3, reason:'نوشتن دفتر' }
+  };
+  const cfg = mapping[section] || { xp:10, coins:1, reason:'انجام' };
+  awardXP(cfg.xp, { reason: cfg.reason, coins: cfg.coins });
+  addActivity(1);
+  updatePetActivity();
+  renderPerformance();
+}
+
+/* ===== بارگذاری اولیه و UI update ===== */
+function loadAll(){
+  const store = JSON.parse(localStorage.getItem('manely_data')||'{}');
+
+  if(store.dailyJournal){
+    document.getElementById('daily_grateful').value = store.dailyJournal.grateful || '';
+    document.getElementById('daily_water').value = store.dailyJournal.water || '';
+    document.getElementById('daily_mood').value = store.dailyJournal.mood || '';
+    document.getElementById('daily_affirm').value = store.dailyJournal.affirm || '';
+    document.getElementById('daily_notes').value = store.dailyJournal.notes || '';
+    document.getElementById('dailyJournal_time').innerText = store.dailyJournal.savedAt ? new Date(store.dailyJournal.savedAt).toLocaleString('fa-IR') : '—';
+  }
+
+  if(store.feelings){
+    const val = store.feelings.feeling || '';
+    document.getElementById('feelings_selected').innerText = val || '—';
+    document.getElementById('feelings_because').value = store.feelings.because || '';
+    document.getElementById('feelings_people1').value = (store.feelings.people||[])[0] || '';
+    document.getElementById('feelings_people2').value = (store.feelings.people||[])[1] || '';
+    document.getElementById('feelings_people3').value = (store.feelings.people||[])[2] || '';
+    document.getElementById('feelings_calm1').value = (store.feelings.calms||[])[0] || '';
+    document.getElementById('feelings_calm2').value = (store.feelings.calms||[])[1] || '';
+    document.getElementById('feelings_calm3').value = (store.feelings.calms||[])[2] || '';
+    highlightEmotion(val);
+  }
+
+  if(store.dream){
+    document.getElementById('dream_text').value = store.dream.text || '';
+    document.getElementById('dream_type').value = store.dream.type || '';
+    document.getElementById('dream_quality').value = store.dream.quality || '';
+    document.getElementById('dream_symbols').value = store.dream.symbols || '';
+    document.getElementById('dream_interpret').value = store.dream.interpret || '';
+    document.getElementById('dream_time').innerText = store.dream.savedAt ? new Date(store.dream.savedAt).toLocaleString('fa-IR') : '—';
+  }
+
+  if(store.fitness){
+    document.getElementById('fitness_start').value = store.fitness.start || '';
+    document.getElementById('fitness_goal').value = store.fitness.goal || '';
+    document.getElementById('fitness_goals').value = store.fitness.goals || '';
+    document.getElementById('m_weight_start').value = store.fitness.measurements?.weight_start || '';
+    document.getElementById('m_weight_end').value = store.fitness.measurements?.weight_end || '';
+    document.getElementById('m_biceps_start').value = store.fitness.measurements?.biceps_start || '';
+    document.getElementById('m_biceps_end').value = store.fitness.measurements?.biceps_end || '';
+    document.getElementById('m_chest_start').value = store.fitness.measurements?.chest_start || '';
+    document.getElementById('m_chest_end').value = store.fitness.measurements?.chest_end || '';
+    document.getElementById('fitness_good').value = store.fitness.good || '';
+    document.getElementById('fitness_bad').value = store.fitness.bad || '';
+    document.getElementById('fitness_time').innerText = store.fitness.savedAt ? new Date(store.fitness.savedAt).toLocaleString('fa-IR') : '—';
+  }
+
+  if(store.diary){
+    document.getElementById('diary_text').value = store.diary.text || '';
+    document.getElementById('diary_time').innerText = store.diary.savedAt ? new Date(store.diary.savedAt).toLocaleString('fa-IR') : '—';
+  }
+
+  if(store.planner){
+    const slots = store.planner.slots || {};
+    document.querySelectorAll('#plannerSlots input').forEach(inp=>{
+      const k = inp.getAttribute('data-slot');
+      inp.value = slots[k] || '';
+    });
+    document.getElementById('planner_top3').value = store.planner.top3 || '';
+    document.getElementById('planner_dump').value = store.planner.dump || '';
+    document.getElementById('planner_time').innerText = store.planner.savedAt ? new Date(store.planner.savedAt).toLocaleString('fa-IR') : '—';
+  }
+
+  renderHabits();
+}
+
+/* ===== احساسات: انتخاب ایموجی ===== */
+document.addEventListener('click', function(e){
+  const el = e.target.closest('.emoji');
+  if(!el) return;
+  const val = el.getAttribute('data-val') || '';
+  selectEmotion(val, el);
+});
+
+function selectEmotion(val, el){
+  document.querySelectorAll('.emoji').forEach(x=>x.classList.remove('selected'));
+  if(el) el.classList.add('selected');
+  document.getElementById('feelings_selected').innerText = val;
+}
+
+function highlightEmotion(val){
+  document.querySelectorAll('.emoji').forEach(x=>{
+    if(x.getAttribute('data-val') === val) x.classList.add('selected'); else x.classList.remove('selected');
+  });
+  document.getElementById('feelings_selected').innerText = val || '—';
+}
+
+/* ===== عادت‌ها با Streak و دو نوع دکمه ===== */
+function getHabitsStore(){
+  return JSON.parse(localStorage.getItem('manely_habits') || '{}');
+}
+function setHabitsStore(obj){
+  localStorage.setItem('manely_habits', JSON.stringify(obj));
+}
+
+function addHabit(){
+  const name = document.getElementById('habit_name').value.trim();
+  const goal = parseInt(document.getElementById('habit_goal').value) || 1;
+  if(!name){ alert('نام عادت را وارد کنید'); return; }
+
+  const store = getHabitsStore();
+  if(!store.habits) store.habits = [];
+  const idx = store.habits.findIndex(h=>h.name === name);
+  if(idx >= 0){
+    store.habits[idx].goal = goal;
+    store.habits[idx].updated = new Date().toISOString();
+  } else {
+    store.habits.push({ name, goal, history: {}, created: new Date().toISOString(), streak:0, lastDone:null });
+  }
+  setHabitsStore(store);
+  document.getElementById('habit_name').value = '';
+  renderHabits();
+  toast('عادت ذخیره شد');
+}
+
+function renderHabits(){
+  const box = document.getElementById('habits_list');
+  const store = getHabitsStore();
+  box.innerHTML = '';
+  if(!store.habits || store.habits.length === 0){
+    box.innerHTML = '<div class="tiny">هیچ عادتی تعریف نشده. آن‌ها را اینجا اضافه کن.</div>';
+    return;
+  }
+
+  store.habits.forEach((h, idx)=>{
+    const wrapper = document.createElement('div');
+    wrapper.style.borderTop = '1px solid rgba(255,255,255,0.03)';
+    wrapper.style.paddingTop = '8px';
+    wrapper.style.marginTop = '8px';
+
+    const today = new Date().toISOString().slice(0,10);
+    const currentCount = parseInt(h.history?.[today] || 0);
+    const streak = h.streak || 0;
+    wrapper.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div>
+          <div style="font-weight:700">${h.name} ${streak>=3?'<span style="color:#ffb84d">🔥</span>':''}</div>
+          <div class="tiny">هدف روزانه: ${h.goal} — امروز: ${currentCount} — زنجیره: ${streak}</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button class="btn secondary" onclick="decrHabit(${idx})">-</button>
+          <button class="btn" onclick="incrHabit(${idx})">+</button>
+          <button class="btn" onclick="didHabit(${idx})" style="background:linear-gradient(90deg,var(--pink),var(--purple))">انجام دادم</button>
+          <button class="btn warn" onclick="resetHabit(${idx})">ریست</button>
+        </div>
+      </div>
+    `;
+    box.appendChild(wrapper);
+  });
+}
+
+/* increment without extra big reward (manual) */
+function incrHabit(idx){
+  const store = getHabitsStore();
+  const h = store.habits[idx];
+  const today = new Date().toISOString().slice(0,10);
+  if(!h.history) h.history = {};
+  h.history[today] = (h.history[today] || 0) + 1;
+  awardXP(15, { reason:`افزایش عادت: ${h.name}`, coins:2, element:'power' });
+  updateStreak(h, today);
+  setHabitsStore(store);
+  renderHabits();
+  addActivity(1);
+}
+
+/* the special "I did it" button: bigger reward + floating */
+function didHabit(idx){
+  const store = getHabitsStore();
+  const h = store.habits[idx];
+  const today = new Date().toISOString().slice(0,10);
+  if(!h.history) h.history = {};
+  h.history[today] = (h.history[today] || 0) + 1;
+  let baseXP = 50;
+  const effectiveXP = Math.round(baseXP * (h.streak >=3 ? 1.5 : 1));
+  awardXP(effectiveXP, { reason:`انجام عادت: ${h.name}`, coins:5, element:'power' });
+  awardCoins(3, 'انجام عادت');
+  updateStreak(h, today);
+  setHabitsStore(store);
+  renderHabits();
+  addActivity(1);
+}
+
+/* decrement */
+function decrHabit(idx){
+  const store = getHabitsStore();
+  const h = store.habits[idx];
+  const today = new Date().toISOString().slice(0,10);
+  if(!h.history) h.history = {};
+  h.history[today] = Math.max(0, (h.history[today]||0) - 1);
+  setHabitsStore(store);
+  renderHabits();
+}
+
+/* reset */
+function resetHabit(idx){
+  if(!confirm('آیا می‌خواهی شمارش امروز این عادت را ریست کنی؟')) return;
+  const store = getHabitsStore();
+  const h = store.habits[idx];
+  const today = new Date().toISOString().slice(0,10);
+  if(h.history) h.history[today] = 0;
+  h.streak = 0;
+  h.lastDone = null;
+  setHabitsStore(store);
+  renderHabits();
+}
+
+/* update streak logic */
+function updateStreak(h, todayISO){
+  const last = h.lastDone;
+  if(!last){
+    h.streak = 1;
+  } else {
+    const dLast = new Date(last + 'T00:00:00');
+    const dToday = new Date(todayISO + 'T00:00:00');
+    const diff = Math.round((dToday - dLast)/(1000*60*60*24));
+    if(diff === 1){
+      h.streak = (h.streak || 0) + 1;
+    } else if(diff === 0){
+      // same day, keep streak unchanged
+    } else {
+      h.streak = 1;
+    }
+  }
+  h.lastDone = todayISO;
+  if(h.streak === 3) { awardXP(30, { reason:'Streak 3 روزه', coins:5 }); }
+  if(h.streak === 7) { awardXP(80, { reason:'Streak یک هفته', coins:20 }); }
+}
+
+/* ===== Activity log for performance ===== */
+function addActivity(n){
+  const store = JSON.parse(localStorage.getItem('manely_data')||'{}');
+  store.activity = store.activity || {};
+  const today = new Date().toISOString().slice(0,10);
+  store.activity[today] = (store.activity[today]||0) + (n || 1);
+  localStorage.setItem('manely_data', JSON.stringify(store));
+  renderPerformance();
+}
+
+/* ===== export/import/clear ===== */
+function exportAll(){
+  const data = JSON.parse(localStorage.getItem('manely_data') || '{}');
+  const habits = JSON.parse(localStorage.getItem('manely_habits') || '{}');
+  const meta = JSON.parse(localStorage.getItem('manely_meta') || '{}');
+  const out = { data, habits, meta, exportedAt: new Date().toISOString(), app: 'manely' };
+  document.getElementById('export_area').value = JSON.stringify(out, null, 2);
+  toast('خروجی تولید شد. می‌توانید آن را کپی کنید.');
+}
+
+function importPrompt(){
+  alert('برای ایمپورت، JSON را در کادر پایین بچسبان و سپس دکمهٔ "ایمپورت کن" را بزن.');
+}
+
+function doImport(){
+  try{
+    const txt = document.getElementById('import_area').value.trim();
+    if(!txt) { alert('لطفاً یک JSON وارد کن'); return; }
+    const parsed = JSON.parse(txt);
+    if(parsed.data) localStorage.setItem('manely_data', JSON.stringify(parsed.data));
+    if(parsed.habits) localStorage.setItem('manely_habits', JSON.stringify(parsed.habits));
+    if(parsed.meta) localStorage.setItem('manely_meta', JSON.stringify(parsed.meta));
+    toast('ایمپورت انجام شد');
+    loadAll();
+    renderHabits(); renderPerformance(); updatePetUI(); updateXPUI();
+  }catch(e){
+    alert('خطا در JSON: ' + e.message);
+  }
+}
+
+function clearAllData(){
+  if(!confirm('آیا از پاک کردن تمام داده‌ها مطمئنی؟ این عمل بازگشت‌پذیر نیست.')) return;
+  localStorage.removeItem('manely_data');
+  localStorage.removeItem('manely_habits');
+  localStorage.removeItem('manely_meta');
+  location.reload();
+}
+
+/* ===== toast helper (ui) ===== */
+function toast(msg){
+  const el = document.createElement('div');
+  el.style.position='fixed'; el.style.left='18px'; el.style.bottom='120px';
+  el.style.background='linear-gradient(90deg,var(--purple),var(--pink))';
+  el.style.padding='10px 14px'; el.style.color='white'; el.style.borderRadius='12px';
+  el.style.boxShadow='0 10px 30px rgba(0,0,0,0.6)'; el.style.zIndex=9999;
+  el.innerText = msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.style.transition='200ms'; el.style.opacity='0'; setTimeout(()=>el.remove(),220); },1800);
+}
+
+/* ===== Focus Mode (simple timer) ===== */
+let focusInterval = null;
+let focusRemaining = 0;
+function startFocus(minutes){
+  stopFocus();
+  focusRemaining = minutes*60;
+  updateFocusUI();
+  focusInterval = setInterval(()=>{
+    focusRemaining--;
+    updateFocusUI();
+    if(focusRemaining <=0){ stopFocus(); awardXP(20,{reason:'پایان جلسهٔ تمرکز'}); }
+  },1000);
+}
+function stopFocus(){
+  if(focusInterval) clearInterval(focusInterval);
+  focusInterval = null; focusRemaining = 0;
+  updateFocusUI();
+}
+function updateFocusUI(){
+  const el = document.getElementById('focus_timer');
+  if(!el) return;
+  if(focusRemaining <=0) el.innerText = '—';
+  else {
+    const mm = Math.floor(focusRemaining/60); const ss = focusRemaining%60;
+    el.innerText = `${mm}:${ss.toString().padStart(2,'0')}`;
+  }
+}
+
+/* ===== Performance rendering (bar chart 7 days) ===== */
+function lastNDatesArr(n){
+  const arr=[];
+  const now = new Date();
+  for(let i=n-1;i>=0;i--){
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    arr.push(d.toISOString().slice(0,10));
+  }
+  return arr;
+}
+
+function resizeCanvasForDisplay(canvas, heightPx){
+  const rectW = Math.max(300, canvas.clientWidth || 300);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rectW * dpr);
+  canvas.height = Math.round((heightPx || 260) * dpr);
+  canvas.style.width = rectW + 'px';
+  canvas.style.height = (heightPx || 260) + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function renderPerformance(){
+  const cvs = document.getElementById('perf-chart');
+  if(!cvs) return;
+  resizeCanvasForDisplay(cvs, 260);
+  const ctx = cvs.getContext('2d');
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  const store = JSON.parse(localStorage.getItem('manely_data')||'{}');
+  const activity = store.activity || {};
+  const days = lastNDatesArr(7);
+  const counts = days.map(d => activity[d] || 0);
+
+  const totalZero = counts.every(v=>v===0);
+  const W = cvs.width / (window.devicePixelRatio||1), H = cvs.height / (window.devicePixelRatio||1), padding = 28;
+  if(totalZero){
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    ctx.fillRect(0,0,cvs.width, cvs.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '14px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText('هنوز فعالیتی ثبت نشده. با زدن "انجام دادم" روزت را ثبت کن.', W/2, H/2);
+    document.getElementById('perf_compare').innerText = 'مقایسه: داده‌ای موجود نیست.';
+    document.getElementById('perf_summary').innerText = 'هیچ داده‌ای برای نمایش وجود ندارد.';
+    return;
+  }
+
+  // compute max for scaling
+  const maxV = Math.max(...counts,1);
+  const chartW = W - padding*2, chartH = H - padding*2;
+  // draw axes grid
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  for(let i=0;i<=4;i++){
+    const y = padding + (chartH/4)*i;
+    ctx.beginPath(); ctx.moveTo(padding,y); ctx.lineTo(W-padding,y); ctx.stroke();
+  }
+
+  // draw bars
+  const barWidth = chartW / counts.length * 0.6;
+  for(let i=0;i<counts.length;i++){
+    const x = padding + (chartW/(counts.length)) * i + ((chartW/(counts.length)) - barWidth)/2;
+    const h = (counts[i]/maxV) * chartH;
+    const y = padding + (chartH - h);
+    // bar color gradient
+    const grad = ctx.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, 'rgba(123,77,212,0.95)');
+    grad.addColorStop(1, 'rgba(255,120,194,0.95)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, barWidth, h);
+    // value label
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '12px Tahoma';
+    ctx.textAlign = 'center';
+    ctx.fillText(counts[i], x + barWidth/2, y - 8);
+    // day label
+    const d = new Date(days[i] + 'T00:00:00');
+    const label = d.toLocaleDateString('fa-IR',{day:'numeric'});
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font='11px Tahoma';
+    ctx.fillText(label, x + barWidth/2, H - padding + 18);
+  }
+
+  // compare today and yesterday
+  const today = counts[counts.length-1]||0;
+  const yesterday = counts[counts.length-2]||0;
+  const diff = today - yesterday;
+  let msg = 'امروز نسبت به دیروز ';
+  if(diff > 0) msg += `فعال‌تر بودی (+${diff}) 🎉`;
+  else if(diff < 0) msg += `کمتر فعال بودی (${diff}) — سعی کن فردا بهتر باشی`;
+  else msg += 'همانند دیروز بودی.';
+  document.getElementById('perf_compare').innerText = `امروز: ${today} — دیروز: ${yesterday} — ${msg}`;
+
+  const totalWeek = counts.reduce((a,b)=>a+b,0);
+  const avg = (totalWeek / 7);
+  document.getElementById('perf_summary').innerText = `جمع فعالیت ۷ روز: ${totalWeek} — میانگین روزانه: ${avg.toFixed(1)}`;
+}
+
+/* ===== Pet (همدم دیجیتال) ===== */
+function updatePetActivity(){
+  const m = ensureMeta();
+  m.pet = m.pet || { lastActive:null, hunger:0, mood:'happy', evolved:0 };
+  m.pet.lastActive = new Date().toISOString();
+  m.pet.hunger = Math.max(0, (m.pet.hunger||0) - 1);
+  writeMeta(m);
+  updatePetUI();
+}
+
+function updatePetUI(){
+  const m = ensureMeta();
+  const pet = m.pet || {};
+  const last = pet.lastActive ? new Date(pet.lastActive) : null;
+  const info = document.getElementById('pet_info');
+  if(info){
+    if(last) info.innerText = 'آخرین فعالیت: ' + last.toLocaleString('fa-IR');
+    else info.innerText = 'آخرین فعالیت: —';
+  }
+  const big = document.getElementById('pet_big');
+  if(!big) return;
+  const daysSince = pet.lastActive ? Math.floor((Date.now() - new Date(pet.lastActive))/86400000) : 999;
+  if(daysSince >=2) { big.innerText = '😿'; pet.mood='sad'; }
+  else if(pet.hunger && pet.hunger > 5) { big.innerText = '😾'; pet.mood='hungry'; }
+  else big.innerText = '😺', pet.mood='happy';
+  writeMeta(m);
+}
+
+function feedPet(){
+  const m = ensureMeta();
+  if((m.coins||0) < 5){ alert('سکهٔ کافی نداری'); return; }
+  m.coins -= 5;
+  m.pet = m.pet || {};
+  m.pet.hunger = Math.max(0, (m.pet.hunger||0) - 2);
+  niceToast('همدم تغذیه شد — ۵ سکه خرج شد');
+  m.pet.lastActive = new Date().toISOString();
+  writeMeta(m);
+  updateXPUI();
+  updatePetUI();
+}
+
+/* ===== Navigation ===== */
+function switchNav(btn){
+  document.querySelectorAll('nav.bottom-nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const id = btn.getAttribute('data-target');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById(id);
+  if(target) target.classList.add('active');
+  if(id === 'page-performance') { renderPerformance(); }
+}
+
+/* ===== planner slots builder ===== */
+function buildPlannerSlots(){
+  const container = document.getElementById('plannerSlots');
+  if(!container) return;
+  container.innerHTML = '';
+  for(let h=6; h<=22; h++){
+    const row = document.createElement('div');
+    row.style.display='flex';
+    row.style.gap='8px';
+    row.style.marginTop='6px';
+    row.innerHTML = `
+      <div style="width:70px" class="pill">${h}:00</div>
+      <input type="text" data-slot="${h}" placeholder="کاری برای این ساعت...">
+    `;
+    container.appendChild(row);
+  }
+}
+
+/* ===== initial setup after DOM ready ===== */
+window.addEventListener('load', function(){
+  ensureMeta();
+  buildPlannerSlots();
+  loadAll();
+  renderHabits();
+  renderPerformance();
+  updatePetUI();
+  updateXPUI();
+});
+
+/* ===== small periodic autosave (award disabled for autosave) ===== */
+setInterval(()=>{
+  saveData('dailyJournal', {award:false});
+  saveData('feelings', {award:false});
+  saveData('dream', {award:false});
+  saveData('fitness', {award:false});
+  saveData('diary', {award:false});
+  saveData('planner', {award:false});
+  updateXPUI();
+}, 25000);
+
+</script>
+
+</body>
+</html>
